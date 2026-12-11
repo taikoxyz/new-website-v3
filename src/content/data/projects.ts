@@ -2335,17 +2335,6 @@ export const projects: Project[] = [
     updatedAt: "2025-01-01T00:00:00.000Z",
   },
   {
-    id: 1079,
-    name: "Symmetric",
-    link: "https://taiko.symm.fi",
-    description: "Symmetric is a highly customizable Decentralized Exchange (DEX) and Automated Market Maker (AMM). It separates the logic for liquidity pools and swaps, allowing for unique designs like custom-weighted pools (e.g., 80/20) and pools with up to 8 assets.",
-    icon: "/img/ecosystem/375003775_1ddfb094_ed16_46d4_8147_86b1b40c964f_1bd2a4ccce.svg",
-    type: "Mainnet",
-    categories: ["DeFi"],
-    createdAt: "2025-01-01T00:00:00.000Z",
-    updatedAt: "2025-01-01T00:00:00.000Z",
-  },
-  {
     id: 1301,
     name: "Tack",
     link: "https://tack.inferenceroom.ai/",
