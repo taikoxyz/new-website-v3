@@ -1862,6 +1862,17 @@ export const projects: Project[] = [
     updatedAt: "2025-01-01T00:00:00.000Z",
   },
   {
+    id: 1309,
+    name: "PublicNode",
+    link: "https://taiko.publicnode.com/",
+    description: "PublicNode by Allnodes provides free public RPC endpoints for Taiko Alethia mainnet and the Hoodi testnet.",
+    icon: "/img/ecosystem/publicnode.png",
+    type: "Mainnet",
+    categories: ["Infrastructure"],
+    createdAt: "2026-12-11T00:00:00.000Z",
+    updatedAt: "2026-12-11T00:00:00.000Z",
+  },
+  {
     id: 951,
     name: "Punk Domains",
     link: "https://punk.domains/",
