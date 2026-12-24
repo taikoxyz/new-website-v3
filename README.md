@@ -15,7 +15,7 @@ The official [taiko.xyz](https://taiko.xyz) website — a static Next.js site wi
 
 ### Prerequisites
 
-- Node.js >= 18
+- Node.js 26
 - pnpm >= 10
 
 ### Install dependencies
