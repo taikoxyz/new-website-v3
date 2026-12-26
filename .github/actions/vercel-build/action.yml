@@ -1,0 +1,46 @@
+name: Vercel build
+description: Builds the site into .vercel/output. Needs the Vercel CLI, `vercel pull` first, and VERCEL_CLI in the environment.
+
+inputs:
+  flags:
+    description: "Flags for vercel build"
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # The build runs project and dependency code, and the whole job can sign in to Vercel. So the
+    # build runs in a container without the token and the OIDC variables, on a copy of the
+    # checkout. --standalone makes the output complete, so that only the output comes back.
+    - name: Build Project Artifacts
+      shell: bash
+      env:
+        FLAGS: ${{ inputs.flags }}
+        BUILD_IMAGE: node:26.15.1@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21
+      run: |
+        cp -a "$GITHUB_WORKSPACE" "$RUNNER_TEMP/build"
+        docker run --rm \
+          --user "$(id -u):$(id -g)" \
+          --volume "$RUNNER_TEMP/build:/build" \
+          --workdir /build \
+          --env CI=true \
+          --env HOME=/tmp \
+          --env FLAGS \
+          --env VERCEL_CLI \
+          "$BUILD_IMAGE" bash -euo pipefail -c '
+            export npm_config_prefix=/tmp/npm PATH="/tmp/npm/bin:$PATH"
+            npm install --global "$VERCEL_CLI" "$(node -p "require(\"./package.json\").packageManager")"
+            vercel build --standalone $FLAGS
+          '
+        mv "$RUNNER_TEMP/build/.vercel/output" .vercel/output
+
+    # `vercel deploy` has credentials and follows links, so no link may leave the output.
+    - name: Check the links in the build output
+      shell: bash
+      run: |
+        out="$(realpath .vercel)/output"
+        targets="$(find "$out" -type l -exec realpath -m {} +)"
+        if [ -L "$out" ] || echo "$targets" | grep -v -e "^$out/" -e "^$"; then
+          echo "::error::The build output has a link that leaves it."
+          exit 1
+        fi

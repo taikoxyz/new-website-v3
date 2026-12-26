@@ -1,8 +1,8 @@
 name: Deploy Preview
 
 env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_PREVIEW }}
+  VERCEL_CLI: vercel@69.5.0
 
 on:
   pull_request:
@@ -15,43 +15,46 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
+  contents: read
+  id-token: write
   pull-requests: write
 
 jobs:
   deploy-preview:
     if: ${{ github.event.pull_request.draft == false && !startsWith(github.head_ref, 'dependabot') && github.event.pull_request.head.repo.fork == false }}
     runs-on: ubuntu-latest
+    environment: website-preview
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v5
+        with:
+          persist-credentials: false
 
       - name: Install Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 26
           check-latest: true
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
 
       - name: Install Vercel CLI
-        run: pnpm add --global vercel@latest
+        run: npm install --global "$VERCEL_CLI"
+
+      - name: Sign in to Vercel with OIDC
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ secrets.VERCEL_ORG_ID }}
 
       - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=preview
 
       - name: Build Project Artifacts
-        run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
+        uses: ./.github/actions/vercel-build
 
       - name: Deploy Project Artifacts to Vercel
         id: deploy
         run: |
-          DEPLOY_URL=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
+          DEPLOY_URL=$(vercel deploy --prebuilt)
           echo "url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
 
       - name: Comment preview URL on PR
